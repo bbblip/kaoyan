@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027考研倒计时</title>
+    <style>
+        /* 莫兰迪暗色系配色 */
+        :root {
+            --dark-bg: #2a2d3e;
+            --card-bg: #3a3f58;
+            --accent: #6d7a99;
+            --text: #e8e8e8;
+            --highlight: #8be9fd;
+            --secondary: #bd93f9;
+            --muted: #6272a4;
+            --basic-color: #8be9fd;    /* 基础期颜色 */
+            --enhance-color: #bd93f9;  /* 强化期颜色 */
+            --sprint-color: #ff79c6;   /* 冲刺期颜色 */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Marker Felt', 'Arial Rounded MT Bold', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .compact-card {
+            width: 100%;
+            max-width: 520px;
+            background: linear-gradient(145deg, #2a2d3e, #3a3f58);
+            border-radius: 14px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(98, 114, 164, 0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            color: var(--highlight);
+            font-size: 1.3rem;
+            text-shadow: 0 0 8px rgba(139, 233, 253, 0.5);
+        }
+
+        .exam-date {
+            font-size: 0.7rem;
+            color: var(--muted);
+            background: rgba(98, 114, 164, 0.2);
+            padding: 3px 7px;
+            border-radius: 12px;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .countdown-section {
+            flex: 0.8;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 6px;
+            background: rgba(98, 114, 164, 0.15);
+            border-radius: 10px;
+        }
+
+        .countdown-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .days {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .days .number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--highlight);
+            text-shadow: 0 0 12px rgba(139, 233, 253, 0.7);
+            line-height: 1;
+        }
+
+        .days .label {
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .time-units {
+            display: flex;
+            gap: 6px;
+        }
+
+        .time-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-unit .number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .time-unit .label {
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .study-plan-section {
+            flex: 1.7;
+        }
+
+        .study-plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .study-plan-header h2 {
+            color: var(--highlight);
+            font-size: 1rem;
+        }
+
+        .plan-nav {
+            display: flex;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            background: var(--muted);
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            transform: scale(1.1);
+        }
+
+        .plan-content {
+            background: rgba(98, 114, 164, 0.15);
+            border-radius: 8px;
+            padding: 10px;
+            min-height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+            opacity: 0;
+            transform: translateX(15px);
+            transition: all 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .plan-item.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .plan-period {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .period-icon {
+            font-size: 1.1rem;
+            margin-right: 6px;
+        }
+
+        .period-text {
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        /* 不同阶段使用不同颜色 */
+        .basic-period .period-icon,
+        .basic-period .period-text {
+            color: var(--basic-color);
+        }
+
+        .enhance-period .period-icon,
+        .enhance-period .period-text {
+            color: var(--enhance-color);
+        }
+
+        .sprint-period .period-icon,
+        .sprint-period .period-text {
+            color: var(--sprint-color);
+        }
+
+        .subject-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subject-item {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .subject-icon {
+            font-size: 0.8rem;
+            margin-right: 5px;
+            color: var(--secondary);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .subject-text {
+            font-size: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .encouragement-section {
+            background: rgba(189, 147, 249, 0.1);
+            border-radius: 6px;
+            padding: 6px 10px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .encouragement-carousel {
+            width: 100%;
+            position: relative;
+            height: 100%;
+        }
+
+        .encouragement-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            font-size: 0.75rem;
+            text-align: center;
+            font-style: italic;
+            color: var(--text);
+        }
+
+        .encouragement-item.active {
+            opacity: 1;
+        }
+
+        .progress-bar {
+            height: 3px;
+            background: rgba(98, 114, 164, 0.3);
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 30s linear;
+        }
+
+        /* 不同阶段的进度条颜色 */
+        .basic-progress {
+            background: var(--basic-color);
+        }
+
+        .enhance-progress {
+            background: var(--enhance-color);
+        }
+
+        .sprint-progress {
+            background: var(--sprint-color);
+        }
+
+        .progress-fill.active {
+            width: 100%;
+        }
+
+        @media (max-width: 480px) {
+            .compact-card {
+                padding: 12px;
+            }
+            
+            .header h1 {
+                font-size: 1.15rem;
+            }
+            
+            .days .number {
+                font-size: 1.8rem;
+            }
+            
+            .time-unit .number {
+                font-size: 1rem;
+            }
+            
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .countdown-section {
+                flex-direction: row;
+                justify-content: space-around;
+            }
+            
+            .countdown-display {
+                flex-direction: row;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="compact-card">
+        <div class="header">
+            <h1>2027考研倒计时</h1>
+            <div class="exam-date">预计初试：2026年12月24-25日</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="countdown-section">
+                <div class="countdown-display">
+                    <div class="days">
+                        <span class="number" id="days">000</span>
+                        <span class="label">天</span>
+                    </div>
+                    <div class="time-units">
+                        <div class="time-unit">
+                            <span class="number" id="hours">00</span>
+                            <span class="label">小时</span>
+                        </div>
+                        <div class="time-unit">
+                            <span class="number" id="minutes">00</span>
+                            <span class="label">分钟</span>
+                        </div>
+                        <div class="time-unit">
+                            <span class="number" id="seconds">00</span>
+                            <span class="label">秒</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="study-plan-section">
+                <div class="study-plan-header">
+                    <h2>备考指南</h2>
+                    <div class="plan-nav">
+                        <button class="nav-btn prev-btn">◀</button>
+                        <button class="nav-btn next-btn">▶</button>
+                    </div>
+                </div>
+                
+                <div class="plan-content">
+                    <div class="plan-item active basic-period" id="plan1">
+                        <div class="plan-period">
+                            <span class="period-icon">📚</span>
+                            <span class="period-text">基础期(2025年11月-2026年3月)</span>
+                        </div>
+                        <div class="subject-list">
+                            <div class="subject-item">
+                                <span class="subject-icon">🔤</span>
+                                <span class="subject-text">英语:背高频词，精读外刊，掌握5500词+核心语法</span>
+                            </div>
+                            <div class="subject-item">
+                                <span class="subject-icon">∫</span>
+                                <span class="subject-text">数学:梳理高数/线代/概率知识点，完成例题</span>
+                            </div>
+                            <div class="subject-item">
+                                <span class="subject-icon">📖</span>
+                                <span class="subject-text">专业课:确定目标院校，搜集真题和参考书</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-item enhance-period" id="plan2">
+                        <div class="plan-period">
+                            <span class="period-icon">📈</span>
+                            <span class="period-text">强化期(2026年4月-2026年8月)</span>
+                        </div>
+                        <div class="subject-list">
+                            <div class="subject-item">
+                                <span class="subject-icon">🔤</span>
+                                <span class="subject-text">英语:二刷阅读真题，整理错题本，积累作文模板</span>
+                            </div>
+                            <div class="subject-item">
+                                <span class="subject-icon">∫</span>
+                                <span class="subject-text">数学:刷练习题，总结题型解题技巧</span>
+                            </div>
+                            <div class="subject-item">
+                                <span class="subject-icon">📖</span>
+                                <span class="subject-text">政治:学习马原/毛中特基础课，完成习题一刷</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="plan-item sprint-period" id="plan3">
+                        <div class="plan-period">
+                            <span class="period-icon">🚀</span>
+                            <span class="period-text">冲刺期(2026年9月-2026年12月)</span>
+                        </div>
+                        <div class="subject-list">
+                            <div class="subject-item">
+                                <span class="subject-icon">🔤</span>
+                                <span class="subject-text">英语:全真模考，优化作文模板，背诵高频词组</span>
+                            </div>
+                            <div class="subject-item">
+                                <span class="subject-icon">∫</span>
+                                <span class="subject-text">数学:真题限时训练，查漏补缺</span>
+                            </div>
+                            <div class="subject-item">
+                                <span class="subject-icon">📖</span>
+                                <span class="subject-text">政治:背大题，刷选择题，关注时政热点</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill basic-progress" id="progressFill"></div>
+        </div>
+        
+        <div class="encouragement-section">
+            <div class="encouragement-carousel" id="encouragementCarousel">
+                <!-- 温馨句子将由JS填充 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 考研日期 - 根据搜索结果，2027考研初试预计在2026年12月24日
+        const examDate = new Date('2026-12-24T09:00:00');
+
+        // 温馨句子 - 使用指定的5条
+        const encouragements = [
+            "每天专注2小时，胜过周末突击10小时",
+            "感到孤独时，想想无数研友正和你一样在灯下奋斗",
+            "偶尔的疲惫是被允许的，重要的是收拾心情重新出发",
+            "健康的身心是高效学习的基础，记得好好吃饭和睡觉",
+            "刚开始别着急，先梳理各科考试范围，心里有底气"
+        ];
+
+        // 初始化倒计时
+        function updateCountdown() {
+            const now = new Date();
+            const timeRemaining = examDate - now;
+            
+            if (timeRemaining <= 0) {
+                document.getElementById('days').textContent = '000';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                return;
+            }
+            
+            const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            document.getElementById('days').textContent = days.toString().padStart(3, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+
+        // 初始化学习计划轮播
+        function initStudyPlanCarousel() {
+            const planItems = document.querySelectorAll('.plan-item');
+            const progressFill = document.getElementById('progressFill');
+            let currentPlan = 0;
+            
+            // 更新显示当前计划
+            function showPlan(index) {
+                planItems.forEach(item => item.classList.remove('active'));
+                planItems[index].classList.add('active');
+                currentPlan = index;
+                
+                // 更新进度条颜色
+                progressFill.className = 'progress-fill';
+                if (planItems[index].classList.contains('basic-period')) {
+                    progressFill.classList.add('basic-progress');
+                } else if (planItems[index].classList.contains('enhance-period')) {
+                    progressFill.classList.add('enhance-progress');
+                } else if (planItems[index].classList.contains('sprint-period')) {
+                    progressFill.classList.add('sprint-progress');
+                }
+                
+                // 重置并启动进度条动画
+                progressFill.classList.remove('active');
+                void progressFill.offsetWidth; // 触发重绘
+                progressFill.classList.add('active');
+            }
+            
+            // 下一个计划
+            function nextPlan() {
+                let nextIndex = (currentPlan + 1) % planItems.length;
+                showPlan(nextIndex);
+            }
+            
+            // 上一个计划
+            function prevPlan() {
+                let prevIndex = (currentPlan - 1 + planItems.length) % planItems.length;
+                showPlan(prevIndex);
+            }
+            
+            // 添加按钮事件
+            document.querySelector('.next-btn').addEventListener('click', nextPlan);
+            document.querySelector('.prev-btn').addEventListener('click', prevPlan);
+            
+            // 自动轮播 - 30秒切换一次
+            setInterval(nextPlan, 30000);
+        }
+
+        // 初始化温馨句子轮播
+        function initEncouragementCarousel() {
+            const carousel = document.getElementById('encouragementCarousel');
+            
+            encouragements.forEach((encouragement, index) => {
+                const encouragementElement = document.createElement('div');
+                encouragementElement.className = `encouragement-item ${index === 0 ? 'active' : ''}`;
+                encouragementElement.textContent = encouragement;
+                carousel.appendChild(encouragementElement);
+            });
+            
+            let currentEncouragement = 0;
+            
+            setInterval(() => {
+                const encouragementItems = document.querySelectorAll('.encouragement-item');
+                encouragementItems[currentEncouragement].classList.remove('active');
+                
+                currentEncouragement = (currentEncouragement + 1) % encouragements.length;
+                encouragementItems[currentEncouragement].classList.add('active');
+            }, 8000); // 8秒切换一次
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCountdown();
+            initStudyPlanCarousel();
+            initEncouragementCarousel();
+            
+            // 每秒更新倒计时
+            setInterval(updateCountdown, 1000);
+        });
+    </script>
+</body>
+</html>
